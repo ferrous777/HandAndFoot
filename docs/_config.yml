@@ -9,3 +9,7 @@ header_pages:
   - support.md
   - privacy.md
 
+# GitHub Pages baseurl (empty for root domain)
+baseurl: "/HandAndFoot"
+url: "https://ferrous777.github.io"
+
