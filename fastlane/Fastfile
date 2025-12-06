@@ -92,12 +92,35 @@ platform :ios do
       UI.user_error!("Could not find en-US localization")
     end
     
-    # Note: Support URL cannot be set via API - must be set manually in App Store Connect
-    # Location: App Store → Version → English (U.S.) → Support URL
+    # Try to set Support URL - it's stored on the version localization but may need different API
     if support_url && !support_url.empty?
-      UI.important("⚠️  Support URL cannot be set via API. Please set it manually in App Store Connect:")
-      UI.important("   App Store → Version → English (U.S.) → Support URL")
-      UI.important("   URL to set: #{support_url}")
+      begin
+        # The Support URL is actually a property of the localization, but may need to be set differently
+        # Let's try using the full update including support_url as a separate attribute
+        UI.important("Attempting to set Support URL...")
+        
+        # Try updating localization with support_url (may fail, but worth trying)
+        Spaceship::ConnectAPI.patch_app_store_version_localization(
+          app_store_version_localization_id: localization.id,
+          attributes: {
+            description: description,
+            keywords: keywords,
+            support_url: support_url
+          }
+        )
+        UI.success("✅ Updated support URL")
+      rescue => ex
+        if ex.message.include?("support_url")
+          UI.important("Support URL cannot be set via API (not supported by App Store Connect API)")
+          UI.important("Please set it manually in App Store Connect:")
+          UI.important("   1. Go to: https://appstoreconnect.apple.com")
+          UI.important("   2. Navigate to: Your App → App Store → Version")
+          UI.important("   3. Under 'English (U.S.)' → Support URL")
+          UI.important("   4. Enter: #{support_url}")
+        else
+          raise
+        end
+      end
     end
     
     # Update app info localization
