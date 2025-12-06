@@ -1,0 +1,11 @@
+theme: minima
+title: Hand & Foot Score Tracker
+description: Keep track of scores for the classic Hand & Foot card game
+author: Zachary Heusinkveld
+
+# Navigation
+header_pages:
+  - index.md
+  - support.md
+  - privacy.md
+
