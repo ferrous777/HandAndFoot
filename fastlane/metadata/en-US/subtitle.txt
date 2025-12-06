@@ -1,0 +1,2 @@
+Score tracker for card game
+

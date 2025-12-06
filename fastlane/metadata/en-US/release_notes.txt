@@ -1,0 +1,6 @@
+Initial release
+• Full scoring system for Hand & Foot
+• Multi-player support
+• Customizable game settings
+• Clean, easy-to-use interface
+

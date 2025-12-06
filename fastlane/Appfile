@@ -1,0 +1,29 @@
+# Appfile
+# More information: https://docs.fastlane.tools/advanced/#appfile
+
+# Apple Developer Team ID
+team_id("W7FK5D2TK7")
+
+# Bundle identifier
+app_identifier("com.psion.Hand-and-Foot")
+
+# ============================================
+# Authentication Setup (Choose ONE method)
+# ============================================
+
+# METHOD 1: App Store Connect API Key (Recommended)
+# Configure via environment variables or pass directly in Fastfile
+# Key ID: P8ND7N52LQ
+# Key file: ./AuthKey_P8ND7N52LQ.p8
+# Issuer ID: Set via environment variable APP_STORE_CONNECT_API_KEY_ISSUER_ID
+
+# METHOD 2: Apple ID with App-Specific Password
+# 1. Create app-specific password at: https://appleid.apple.com
+# 2. Uncomment and set your Apple ID:
+#
+# username("your-apple-id@example.com")
+#
+# Then set environment variables:
+# export FASTLANE_USER="your-apple-id@example.com"
+# export FASTLANE_PASSWORD="your-app-specific-password"
+

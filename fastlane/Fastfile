@@ -1,0 +1,169 @@
+# This file contains the fastlane.tools configuration
+# You can find the documentation at https://docs.fastlane.tools
+#
+# For a list of all available actions, check out
+#
+#     https://docs.fastlane.tools/actions
+#
+# For a list of all available plugins, check out
+#
+#     https://docs.fastlane.tools/plugins/available-plugins
+#
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Upload App Store metadata and screenshots"
+  lane :upload_metadata do
+    upload_to_app_store(
+      skip_binary_upload: true,
+      skip_screenshots: false,
+      skip_app_version_update: true,
+      force: true,
+      metadata_path: "./fastlane/metadata",
+      submit_for_review: false,
+      automatic_release: false,
+    )
+  end
+
+  desc "Update App Store metadata only"
+  lane :update_metadata do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"] || "P8ND7N52LQ",
+      issuer_id: ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"] || "69a6de75-e070-47e3-e053-5b8c7c11a4d1",
+      key_filepath: File.expand_path("../../AuthKey_P8ND7N52LQ.p8", __FILE__)
+    )
+    
+    # Read metadata files
+    fastlane_dir = File.expand_path(File.dirname(__FILE__))
+    metadata_path = File.join(fastlane_dir, "metadata", "en-US")
+    name = File.read(File.join(metadata_path, "name.txt")).strip
+    subtitle = File.read(File.join(metadata_path, "subtitle.txt")).strip
+    description = File.read(File.join(metadata_path, "description.txt")).strip
+    keywords = File.read(File.join(metadata_path, "keywords.txt")).strip
+    promotional_text = File.read(File.join(metadata_path, "promotional_text.txt")).strip rescue nil
+    support_url = File.read(File.join(metadata_path, "support_url.txt")).strip rescue nil
+    
+    # Use spaceship directly to bypass the buggy review detail code
+    require 'spaceship'
+    
+    project_root = File.expand_path("..", File.dirname(__FILE__))
+    key_filepath = File.join(project_root, "AuthKey_P8ND7N52LQ.p8")
+    
+    UI.important("Key file path: #{key_filepath}")
+    UI.user_error!("Key file not found at #{key_filepath}") unless File.exist?(key_filepath)
+    
+    # Read the key content directly to avoid path issues
+    key_content = File.binread(key_filepath)
+    
+    Spaceship::ConnectAPI::Token.create(
+      key_id: "P8ND7N52LQ",
+      issuer_id: "69a6de75-e070-47e3-e053-5b8c7c11a4d1",
+      key: key_content
+    )
+    
+    # Find the app
+    apps = Spaceship::ConnectAPI::App.all(filter: { bundleId: "com.psion.Hand-and-Foot" })
+    app = apps.first
+    UI.user_error!("Could not find app") unless app
+    UI.success("Found app: #{app.name}")
+    
+    # Get the latest app store version
+    versions = Spaceship::ConnectAPI.get_app_store_versions(app_id: app.id, includes: "appStoreVersionLocalizations")
+    version = versions.first
+    UI.user_error!("Could not find app store version") unless version
+    UI.success("Found version: #{version.version_string}")
+    
+    # Find or create localization
+    localizations = version.get_app_store_version_localizations
+    localization = localizations.find { |loc| loc.locale == "en-US" }
+    
+    if localization
+      # Update existing localization - description and keywords
+      Spaceship::ConnectAPI.patch_app_store_version_localization(
+        app_store_version_localization_id: localization.id,
+        attributes: {
+          description: description,
+          keywords: keywords
+        }
+      )
+      UI.success("✅ Updated app store version localization (description, keywords)")
+    else
+      UI.user_error!("Could not find en-US localization")
+    end
+    
+    # Note: Support URL cannot be set via API - must be set manually in App Store Connect
+    # Location: App Store → Version → English (U.S.) → Support URL
+    if support_url && !support_url.empty?
+      UI.important("⚠️  Support URL cannot be set via API. Please set it manually in App Store Connect:")
+      UI.important("   App Store → Version → English (U.S.) → Support URL")
+      UI.important("   URL to set: #{support_url}")
+    end
+    
+    # Update app info localization
+    app_infos = Spaceship::ConnectAPI.get_app_infos(app_id: app.id)
+    app_info = app_infos.first
+    if app_info
+      app_info_localizations = app_info.get_app_info_localizations
+      app_info_localization = app_info_localizations.find { |loc| loc.locale == "en-US" }
+      if app_info_localization
+        Spaceship::ConnectAPI.patch_app_info_localization(
+          app_info_localization_id: app_info_localization.id,
+          attributes: {
+            name: name,
+            subtitle: subtitle
+          }
+        )
+        UI.success("✅ Updated app info localization")
+      
+      # Update promotional text if available (stored in app info)
+      if promotional_text && !promotional_text.empty?
+        begin
+          Spaceship::ConnectAPI.patch_app_info_localization(
+            app_info_localization_id: app_info_localization.id,
+            attributes: {
+              promotional_text: promotional_text
+            }
+          )
+          UI.success("✅ Updated promotional text")
+        rescue => ex
+          UI.important("Could not update promotional text: #{ex.message}")
+        end
+      end
+      else
+        UI.important("Could not find app info localization, skipping")
+      end
+    else
+      UI.important("Could not find app info, skipping")
+    end
+    
+    UI.success("✅ Successfully updated all metadata!")
+  end
+
+  desc "Upload screenshots only"
+  lane :upload_screenshots do
+    upload_to_app_store(
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      force: true,
+      metadata_path: "./fastlane/metadata",
+      submit_for_review: false,
+    )
+  end
+
+  desc "Submit the app for review"
+  lane :submit_for_review do
+    upload_to_app_store(
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      skip_app_version_update: true,
+      force: true,
+      metadata_path: "./fastlane/metadata",
+      submit_for_review: true,
+      automatic_release: false,
+    )
+  end
+end
+
