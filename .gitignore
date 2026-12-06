@@ -33,3 +33,6 @@ vendor/bundle/
 
 # App Privacy
 *.xcprivacy
+
+# Secrets
+*.p8

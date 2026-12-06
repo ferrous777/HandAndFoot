@@ -10,9 +10,17 @@ import SwiftUI
 struct Card<Content: View>: View {
     var content: Content
     @Environment(\.theme) private var theme
+    @Environment(\.currentGameIndex) private var currentGameIndex
     
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
+    }
+    
+    private var backgroundColor: Color {
+        if let gameIndex = currentGameIndex {
+            return Theme.gameColor(for: gameIndex)
+        }
+        return theme.cardBackgroundColor
     }
     
     var body: some View {
@@ -20,7 +28,7 @@ struct Card<Content: View>: View {
             .padding()
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.cardBackgroundColor)
+                    .fill(backgroundColor)
                     .shadow(color: theme.shadowColor, radius: 8, x: 0, y: 4)
             )
     }

@@ -25,7 +25,8 @@ struct RoundSelector: View {
                     RoundCard(
                         round: round,
                         meld: meld,
-                        isSelected: selection == index
+                        isSelected: selection == index,
+                        gameIndex: index
                     )
                 }
                 .buttonStyle(.plain)
@@ -40,7 +41,12 @@ private struct RoundCard: View {
     var round: Int
     var meld: Int
     var isSelected: Bool
+    var gameIndex: Int
     @Environment(\.theme) private var theme
+    
+    private var gameColor: Color {
+        Theme.gameColor(for: gameIndex)
+    }
     
     var body: some View {
         VStack(spacing: 4) {
@@ -55,11 +61,7 @@ private struct RoundCard: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(theme.cardBackgroundColor)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(isSelected ? Color.accentColor.opacity(0.1) : Color(uiColor: .systemGray5).opacity(0.3))
-                )
+                .fill(gameColor)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)

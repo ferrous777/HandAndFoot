@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PlayerSetupView: View {
-    @ObservedObject var gameState: GameState
+    @Bindable var gameState: GameState
     @State private var forms: [PlayerForm]
     @State private var playerCount: Int
     @State private var errorMessage: String?

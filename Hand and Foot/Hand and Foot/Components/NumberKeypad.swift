@@ -22,6 +22,7 @@ struct NumberKeypad: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Close keypad")
             }
             
             VStack(spacing: 12) {

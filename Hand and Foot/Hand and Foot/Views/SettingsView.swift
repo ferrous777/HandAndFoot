@@ -8,15 +8,15 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @ObservedObject var store: GameSettingsStore
+    var store: GameSettingsStore
     @State private var draft: GameSettings
-    @StateObject private var keypadManager = KeypadManager()
-
+    @State private var keypadManager = KeypadManager()
+    
     init(store: GameSettingsStore) {
         self.store = store
         _draft = State(initialValue: store.settings)
     }
-
+    
     var body: some View {
         VStack(spacing: 24) {
             ScrollView {
@@ -24,7 +24,7 @@ struct SettingsView: View {
                     Text("Scoring Settings")
                         .font(.largeTitle.weight(.bold))
                         .frame(maxWidth: .infinity, alignment: .leading)
-
+                    
                     canastaSection
                     redThreeSection
                     penaltiesSection
@@ -32,7 +32,7 @@ struct SettingsView: View {
                 }
                 .padding()
             }
-
+            
             HStack(spacing: 12) {
                 ActionButton(title: "Cancel", action: {
                     draft = store.settings
@@ -44,7 +44,7 @@ struct SettingsView: View {
             .padding(.horizontal)
             .padding(.bottom)
         }
-        .environmentObject(keypadManager)
+        .environment(keypadManager)
         .overlay(alignment: .bottomLeading) {
             if keypadManager.isVisible {
                 VStack {
@@ -70,7 +70,7 @@ struct SettingsView: View {
             }
         }
     }
-
+    
     private var canastaSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Canasta Bonuses")
@@ -92,10 +92,10 @@ struct SettingsView: View {
             )
         }
     }
-
+    
     private var redThreeSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Red Threes")
+            (Text("♥️♦️ ") + Text("Red").foregroundColor(.red) + Text(" Threes"))
                 .font(.title3.weight(.semibold))
             NumberTextField(
                 title: "Penalty when stuck",
@@ -104,7 +104,7 @@ struct SettingsView: View {
             )
         }
     }
-
+    
     private var penaltiesSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Other Penalties")
@@ -121,7 +121,7 @@ struct SettingsView: View {
             )
         }
     }
-
+    
     private var generalSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("General")
@@ -150,9 +150,8 @@ struct SettingsView: View {
             })
             .buttonStyle(.borderedProminent)
         }
-        .onReceive(store.$settings) { newValue in
+        .onChange(of: store.settings) { _, newValue in
             draft = newValue
         }
     }
 }
-

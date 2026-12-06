@@ -8,15 +8,18 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var settingsStore: GameSettingsStore
-    @StateObject private var gameState: GameState
+    @State private var settingsStore: GameSettingsStore
+    @State private var gameState: GameState
     @State private var selection: Destination? = .score
+    @State private var showClearGameConfirmation = false
     @Environment(\.theme) private var theme
+    @Binding var colorSchemePreference: String
 
-    init() {
+    init(colorSchemePreference: Binding<String>) {
+        self._colorSchemePreference = colorSchemePreference
         let store = GameSettingsStore()
-        _settingsStore = StateObject(wrappedValue: store)
-        _gameState = StateObject(wrappedValue: GameState(settings: store.settings))
+        _settingsStore = State(initialValue: store)
+        _gameState = State(initialValue: GameState(settings: store.settings))
     }
 
     var body: some View {
@@ -40,23 +43,82 @@ struct ContentView: View {
             }
             .navigationTitle("Hand & Foot")
         } detail: {
-            Group {
-                switch selection ?? .score {
-                case .score:
-                    PlayerScoreCarouselView(gameState: gameState, settingsStore: settingsStore)
-                case .setup:
-                    PlayerSetupView(gameState: gameState)
-                case .settings:
-                    SettingsView(store: settingsStore)
+            NavigationStack {
+                Group {
+                    switch selection ?? .score {
+                    case .score:
+                        PlayerScoreCarouselView(gameState: gameState, settingsStore: settingsStore)
+                    case .setup:
+                        PlayerSetupView(gameState: gameState)
+                    case .settings:
+                        SettingsView(store: settingsStore)
+                    }
                 }
+                .padding(.vertical)
+                .background(theme.backgroundColor.ignoresSafeArea())
+                .animation(.easeInOut(duration: 0.2), value: selection)
+                .toolbar {
+                    ToolbarItem {
+                        HStack(spacing: 16) {
+                            Button(action: {
+                                showClearGameConfirmation = true
+                            }) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "trash")
+                                        .font(.system(size: 16))
+                                    Text("Clear Game")
+                                        .font(.subheadline)
+                                }
+                                .foregroundColor(.red)
+                            }
+                            .buttonStyle(.borderless)
+                            Button(action: {
+                                if colorSchemePreference == "light" {
+                                    colorSchemePreference = "dark"
+                                } else {
+                                    colorSchemePreference = "light"
+                                }
+                            }) {
+                                Image(systemName: colorSchemePreference == "light" ? "sun.max.fill" : "moon.fill")
+                                    .font(.system(size: 18))
+                                    .foregroundColor(.primary)
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
+            }
         }
-            .padding(.vertical)
-            .background(theme.backgroundColor.ignoresSafeArea())
-            .animation(.easeInOut(duration: 0.2), value: selection)
-        }
-        .onReceive(settingsStore.$settings) { newSettings in
+        .onChange(of: settingsStore.settings, initial: true) { _, newSettings in
             gameState.set(settings: newSettings)
         }
+        .overlay {
+            if showClearGameConfirmation {
+                ZStack {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            showClearGameConfirmation = false
+                        }
+                    
+                    ConfirmationModal(
+                        title: "Are you sure you want to clear the current game?",
+                        message: "This will delete all scores and reset the game to round 1. This action cannot be undone.",
+                        confirmTitle: "Clear Game",
+                        cancelTitle: "Cancel",
+                        confirmAction: {
+                            gameState.resetGame()
+                            showClearGameConfirmation = false
+                        },
+                        cancelAction: {
+                            showClearGameConfirmation = false
+                        }
+                    )
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: showClearGameConfirmation)
     }
 
     private enum Destination: Hashable {
@@ -67,5 +129,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ContentView(colorSchemePreference: .constant("system"))
 }

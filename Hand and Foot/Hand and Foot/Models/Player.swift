@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Player: Identifiable, Hashable, Codable {
+struct Player: Identifiable, Hashable, Codable, Sendable {
     let id: UUID
     var name: String
     var initials: String
@@ -23,6 +23,9 @@ struct Player: Identifiable, Hashable, Codable {
         return Player(name: "Player \(index + 1)", initials: String(letter))
     }
 }
+
+
+
 
 
 
