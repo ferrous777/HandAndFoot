@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var settingsStore: GameSettingsStore
-    @StateObject private var gameState: GameState
+    @State private var settingsStore: GameSettingsStore
+    @State private var gameState: GameState
     @State private var selection: Destination? = .score
     @State private var showClearGameConfirmation = false
     @Environment(\.theme) private var theme
@@ -18,8 +18,8 @@ struct ContentView: View {
     init(colorSchemePreference: Binding<String>) {
         self._colorSchemePreference = colorSchemePreference
         let store = GameSettingsStore()
-        _settingsStore = StateObject(wrappedValue: store)
-        _gameState = StateObject(wrappedValue: GameState(settings: store.settings))
+        _settingsStore = State(initialValue: store)
+        _gameState = State(initialValue: GameState(settings: store.settings))
     }
 
     var body: some View {
@@ -89,7 +89,7 @@ struct ContentView: View {
                 }
             }
         }
-        .onReceive(settingsStore.$settings) { newSettings in
+        .onChange(of: settingsStore.settings, initial: true) { _, newSettings in
             gameState.set(settings: newSettings)
         }
         .overlay {

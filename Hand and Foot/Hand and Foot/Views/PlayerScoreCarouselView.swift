@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct PlayerScoreCarouselView: View {
-    @ObservedObject var gameState: GameState
-    @ObservedObject var settingsStore: GameSettingsStore
-    @StateObject private var keypadManager = KeypadManager()
+    @Bindable var gameState: GameState
+    var settingsStore: GameSettingsStore
+    @State private var keypadManager = KeypadManager()
     
     @State private var currentPageIndex: Int? = 0
     
@@ -109,7 +109,7 @@ struct PlayerScoreCarouselView: View {
         .onAppear {
             currentPageIndex = currentPageIndexForSelection
         }
-        .environmentObject(keypadManager)
+        .environment(keypadManager)
         .overlay(alignment: .bottomLeading) {
             if keypadManager.isVisible {
                 VStack {
@@ -141,8 +141,8 @@ struct PlayerScoreCarouselView: View {
 private struct PlayerScoreEntryView: View {
     let player: Player
     let gameRound: Int
-    @ObservedObject var gameState: GameState
-    @ObservedObject var settingsStore: GameSettingsStore
+    @Bindable var gameState: GameState
+    var settingsStore: GameSettingsStore
     @State private var workingScore: RoundScore
     @State private var showErrors: Bool = false
     @State private var isLoadingScore = false
@@ -277,7 +277,7 @@ private struct PlayerScoreEntryView: View {
         var score = gameState.score(for: player, round: gameRound)
         score.roundIndex = gameRound
         workingScore = score
-        DispatchQueue.main.async {
+        Task { @MainActor in
             isLoadingScore = false
         }
     }

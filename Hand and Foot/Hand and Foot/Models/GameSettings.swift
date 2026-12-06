@@ -6,10 +6,10 @@
 //
 
 import Foundation
-import Combine
+import Observation
 
 /// Encapsulates all configurable scoring values for the game.
-struct GameSettings: Codable, Equatable {
+struct GameSettings: Codable, Equatable, Sendable {
     var redCanastaPoints: Int
     var blackCanastaPoints: Int
     var redThreeCanastaBonus: Int
@@ -32,8 +32,10 @@ struct GameSettings: Codable, Equatable {
 }
 
 /// Handles persistence of `GameSettings` using `UserDefaults`.
-final class GameSettingsStore: ObservableObject {
-    @Published var settings: GameSettings {
+@MainActor
+@Observable
+final class GameSettingsStore {
+    var settings: GameSettings {
         didSet { persist() }
     }
 

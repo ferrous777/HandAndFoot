@@ -6,10 +6,11 @@
 //
 
 import Foundation
-import Combine
+import Observation
 
 @MainActor
-final class GameState: ObservableObject {
+@Observable
+final class GameState {
     enum GameMode: String, CaseIterable, Codable {
         case individual
         case team
@@ -21,12 +22,12 @@ final class GameState: ObservableObject {
         let totalScore: Int
     }
 
-    @Published var players: [Player]
-    @Published var gameMode: GameMode
-    @Published private var roundScores: [UUID: [RoundScore]]
-    @Published var currentRound: Int
-    @Published var selectedPlayerID: UUID?
-    @Published var validationMessages: [ValidationMessage]
+    var players: [Player]
+    var gameMode: GameMode
+    private var roundScores: [UUID: [RoundScore]]
+    var currentRound: Int
+    var selectedPlayerID: UUID?
+    var validationMessages: [ValidationMessage]
     let maxRounds: Int
 
     private(set) var settings: GameSettings {

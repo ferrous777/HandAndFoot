@@ -6,63 +6,146 @@
 //
 
 import SwiftUI
-import Combine
 import UIKit
 
-class KeypadManager: ObservableObject {
-    @Published var isVisible: Bool = false
-    @Published var textValue: String = "0"
-    var onTextChange: ((String) -> Void)?
-    var onDismiss: (() -> Void)?
+/// Shared state for the on-screen number keypad that replaces the system keyboard.
+@Observable
+final class KeypadManager {
+    var isVisible: Bool = false
+    var textValue: String = "0"
+    /// The field the keypad is currently typing into, so a field losing focus
+    /// can never hide a keypad that another field has just opened.
+    @ObservationIgnored var activeFieldID: UUID?
+    @ObservationIgnored var onTextChange: ((String) -> Void)?
+    @ObservationIgnored var onDismiss: (() -> Void)?
 }
 
-// Custom UITextField wrapper that suppresses the keyboard
+/// A text field whose padding is part of its own touch area, so a tap anywhere
+/// in the visible box gives it focus.
+final class PaddedTextField: UITextField {
+    static let inset = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+
+    override func textRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: Self.inset)
+    }
+
+    override func editingRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: Self.inset)
+    }
+
+    override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+        bounds.inset(by: Self.inset)
+    }
+
+    /// Called whenever the field takes focus, however that came about.
+    var onBecameFirstResponder: (() -> Void)?
+
+    @discardableResult
+    override func becomeFirstResponder() -> Bool {
+        let became = super.becomeFirstResponder()
+        if became {
+            onBecameFirstResponder?()
+        }
+        return became
+    }
+
+    override var intrinsicContentSize: CGSize {
+        var size = super.intrinsicContentSize
+        size.height = max(44, size.height + Self.inset.top + Self.inset.bottom)
+        return size
+    }
+}
+
+// Custom UITextField wrapper that suppresses the system keyboard; the app shows its own keypad.
 struct NoKeyboardTextField: UIViewRepresentable {
     @Binding var text: String
     var placeholder: String
     var onFocusChange: (Bool) -> Void
-    
-    func makeUIView(context: Context) -> UITextField {
-        let textField = UITextField()
+
+    func makeUIView(context: Context) -> PaddedTextField {
+        let textField = PaddedTextField()
         textField.placeholder = placeholder
         textField.keyboardType = .numberPad
         textField.textAlignment = .right
         textField.font = .systemFont(ofSize: 20, weight: .semibold)
-        
-        // Create an empty input view to suppress the keyboard
+        textField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        // An empty input view suppresses the system keyboard, and clearing the
+        // assistant bar keeps the iPad shortcuts strip from appearing instead.
         textField.inputView = UIView()
-        
+        textField.inputAssistantItem.leadingBarButtonGroups = []
+        textField.inputAssistantItem.trailingBarButtonGroups = []
+
         textField.delegate = context.coordinator
         textField.addTarget(context.coordinator, action: #selector(Coordinator.textFieldDidChange(_:)), for: .editingChanged)
-        
+        // A touch on a field that already has focus sends no "began editing" event,
+        // so report focus again on every touch to bring the keypad back.
+        textField.addTarget(context.coordinator, action: #selector(Coordinator.textFieldTouched(_:)), for: [.touchDown, .touchUpInside])
+        // Text selection gestures can swallow the control events when the tap lands on
+        // the existing value, so a tap recognizer that runs alongside them reports it too.
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.textFieldTapped(_:)))
+        tap.cancelsTouchesInView = false
+        tap.delegate = context.coordinator
+        textField.addGestureRecognizer(tap)
+        let coordinator = context.coordinator
+        textField.onBecameFirstResponder = { [weak coordinator] in
+            coordinator?.parent.onFocusChange(true)
+        }
+
         return textField
     }
-    
-    func updateUIView(_ uiView: UITextField, context: Context) {
-        uiView.text = text
+
+    func updateUIView(_ uiView: PaddedTextField, context: Context) {
+        // Keep the coordinator pointing at the current view value so its callbacks are never stale.
+        context.coordinator.parent = self
+        if uiView.text != text {
+            uiView.text = text
+        }
     }
-    
+
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
-    
-    class Coordinator: NSObject, UITextFieldDelegate {
+
+    final class Coordinator: NSObject, UITextFieldDelegate, UIGestureRecognizerDelegate {
         var parent: NoKeyboardTextField
-        
+
         init(_ parent: NoKeyboardTextField) {
             self.parent = parent
         }
-        
+
         func textFieldDidBeginEditing(_ textField: UITextField) {
             parent.onFocusChange(true)
         }
-        
+
         func textFieldDidEndEditing(_ textField: UITextField) {
             parent.onFocusChange(false)
         }
-        
+
         @objc func textFieldDidChange(_ textField: UITextField) {
             parent.text = textField.text ?? ""
+        }
+
+        @objc func textFieldTouched(_ textField: UITextField) {
+            if textField.isFirstResponder {
+                parent.onFocusChange(true)
+            }
+        }
+
+        @objc func textFieldTapped(_ recognizer: UITapGestureRecognizer) {
+            guard recognizer.state == .ended, let textField = recognizer.view as? UITextField else { return }
+            if textField.isFirstResponder {
+                parent.onFocusChange(true)
+            } else {
+                textField.becomeFirstResponder()
+            }
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            true
         }
     }
 }
@@ -73,7 +156,8 @@ struct NumberTextField: View {
     @Binding var value: Int
     @State private var isFocused: Bool = false
     @State private var textValue: String = "0"
-    @EnvironmentObject private var keypadManager: KeypadManager
+    @State private var fieldID = UUID()
+    @Environment(KeypadManager.self) private var keypadManager
     @Environment(\.theme) private var theme
     @Environment(\.currentGameIndex) private var currentGameIndex
     
@@ -103,6 +187,7 @@ struct NumberTextField: View {
                     onFocusChange: { focused in
                         isFocused = focused
                         if focused {
+                            keypadManager.activeFieldID = fieldID
                             keypadManager.textValue = textValue
                             keypadManager.onTextChange = { newValue in
                                 textValue = newValue
@@ -119,16 +204,15 @@ struct NumberTextField: View {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 keypadManager.isVisible = true
                             }
-                        } else {
+                        } else if keypadManager.activeFieldID == fieldID {
+                            keypadManager.activeFieldID = nil
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                                 keypadManager.isVisible = false
                             }
                         }
                     }
                 )
-                .frame(width: 120)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .frame(width: 144)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(theme.textFieldBackgroundColor)

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct RoundScore: Identifiable, Codable, Hashable {
+struct RoundScore: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
     var roundIndex: Int
     var redCanastas: Int
@@ -84,7 +84,7 @@ struct RoundScore: Identifiable, Codable, Hashable {
     }
 }
 
-struct ValidationMessage: Identifiable, Codable, Hashable {
+struct ValidationMessage: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
     var message: String
 

@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct ScoreEntryView: View {
-    @ObservedObject var gameState: GameState
-    @ObservedObject var settingsStore: GameSettingsStore
+    @Bindable var gameState: GameState
+    var settingsStore: GameSettingsStore
     @State private var workingScore: RoundScore
     @State private var showErrors: Bool = false
     @State private var isLoadingScore = false
@@ -182,7 +182,7 @@ struct ScoreEntryView: View {
         var score = gameState.score(for: player, round: gameState.currentRound)
         score.roundIndex = gameState.currentRound
         workingScore = score
-        DispatchQueue.main.async {
+        Task { @MainActor in
             isLoadingScore = false
         }
     }

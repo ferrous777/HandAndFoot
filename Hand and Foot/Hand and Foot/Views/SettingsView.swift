@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @ObservedObject var store: GameSettingsStore
+    var store: GameSettingsStore
     @State private var draft: GameSettings
-    @StateObject private var keypadManager = KeypadManager()
+    @State private var keypadManager = KeypadManager()
     
     init(store: GameSettingsStore) {
         self.store = store
@@ -44,7 +44,7 @@ struct SettingsView: View {
             .padding(.horizontal)
             .padding(.bottom)
         }
-        .environmentObject(keypadManager)
+        .environment(keypadManager)
         .overlay(alignment: .bottomLeading) {
             if keypadManager.isVisible {
                 VStack {
@@ -150,7 +150,7 @@ struct SettingsView: View {
             })
             .buttonStyle(.borderedProminent)
         }
-        .onReceive(store.$settings) { newValue in
+        .onChange(of: store.settings) { _, newValue in
             draft = newValue
         }
     }
