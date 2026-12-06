@@ -11,6 +11,14 @@ struct GoOutToggle: View {
     @Binding var isOn: Bool
     var label: String = "Went Out"
     @Environment(\.theme) private var theme
+    @Environment(\.currentGameIndex) private var currentGameIndex
+    
+    private var backgroundColor: Color {
+        if let gameIndex = currentGameIndex {
+            return Theme.gameColor(for: gameIndex)
+        }
+        return theme.cardBackgroundColor
+    }
 
     var body: some View {
         Button {
@@ -41,7 +49,7 @@ struct GoOutToggle: View {
             .padding()
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.cardBackgroundColor)
+                    .fill(backgroundColor)
                     .shadow(color: theme.shadowColor, radius: 4, x: 0, y: 2)
             )
         }

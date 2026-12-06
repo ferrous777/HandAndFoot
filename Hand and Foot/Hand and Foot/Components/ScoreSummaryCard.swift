@@ -11,6 +11,14 @@ struct ScoreSummaryCard: View {
     var score: RoundScore
     var settings: GameSettings
     @Environment(\.theme) private var theme
+    @Environment(\.currentGameIndex) private var currentGameIndex
+    
+    private var backgroundColor: Color {
+        if let gameIndex = currentGameIndex {
+            return Theme.gameColor(for: gameIndex)
+        }
+        return theme.cardBackgroundColor
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -49,14 +57,14 @@ struct ScoreSummaryCard: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(theme.cardBackgroundColor)
+                .fill(backgroundColor)
                 .shadow(color: theme.shadowColor, radius: 4, x: 0, y: 2)
         )
     }
 
     private func summaryRow(label: String, value: Int?, points: Int) -> some View {
         HStack {
-            Text(label)
+            formattedLabel(label)
                 .font(.subheadline)
             Spacer()
             if let value {
@@ -66,6 +74,27 @@ struct ScoreSummaryCard: View {
             }
             Text(points.formatted())
                 .font(.body.weight(.semibold))
+        }
+    }
+    
+    @ViewBuilder
+    private func formattedLabel(_ text: String) -> some View {
+        if text.contains("Red") {
+            let redRange = text.range(of: "Red")!
+            let before = String(text[..<redRange.lowerBound])
+            let after = String(text[redRange.upperBound...])
+            Text(before) +
+            Text("♥️♦️ Red").foregroundColor(.red) +
+            Text(after)
+        } else if text.contains("Black") {
+            let blackRange = text.range(of: "Black")!
+            let before = String(text[..<blackRange.lowerBound])
+            let after = String(text[blackRange.upperBound...])
+            Text(before) +
+            Text("♣️♠️ Black") +
+            Text(after)
+        } else {
+            Text(text)
         }
     }
 }

@@ -10,6 +10,8 @@ import UIKit
 
 @main
 struct Hand_and_FootApp: App {
+    @AppStorage("colorScheme") private var colorSchemePreference: String = "light"
+    
     init() {
         // Configure segmented control appearance for better contrast
         let lightBackground = UIColor.white
@@ -20,11 +22,24 @@ struct Hand_and_FootApp: App {
         }
     }
     
+    private var colorScheme: ColorScheme? {
+        switch colorSchemePreference {
+        case "light":
+            return .light
+        case "dark":
+            return .dark
+        default:
+            // If somehow we have an invalid value, default to light
+            return .light
+        }
+    }
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(colorSchemePreference: $colorSchemePreference)
                 .environment(\.theme, .default)
                 .tint(Theme.default.accentColor)
+                .preferredColorScheme(colorScheme)
         }
         .windowResizability(.contentSize)
     }

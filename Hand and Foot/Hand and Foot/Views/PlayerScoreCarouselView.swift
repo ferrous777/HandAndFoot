@@ -49,7 +49,8 @@ struct PlayerScoreCarouselView: View {
             
             PlayerSelector(
                 players: players,
-                selectedID: $gameState.selectedPlayerID
+                selectedID: $gameState.selectedPlayerID,
+                currentGameIndex: gameState.currentRound
             )
             
             GeometryReader { geometry in
@@ -65,6 +66,7 @@ struct PlayerScoreCarouselView: View {
                                         gameState: gameState,
                                         settingsStore: settingsStore
                                     )
+                                    .environment(\.currentGameIndex, gameIndex)
                                     .frame(width: geometry.size.width)
                                     .id(pageIndex)
                                 }

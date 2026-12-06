@@ -100,6 +100,14 @@ final class GameState: ObservableObject {
         validationMessages = []
         playerTotals = [:]
     }
+    
+    func resetGame() {
+        roundScores = [:]
+        validationMessages = []
+        playerTotals = [:]
+        currentRound = 0
+        selectedPlayerID = players.first?.id
+    }
 
     private func ensureRoundsExist(for playerID: UUID, atLeast count: Int) {
         var playerArray = roundScores[playerID] ?? []
@@ -133,4 +141,6 @@ private extension Array {
         return self[index]
     }
 }
+
+
 

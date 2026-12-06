@@ -10,6 +10,7 @@ import SwiftUI
 struct PlayerSelector: View {
     var players: [Player]
     @Binding var selectedID: UUID?
+    var currentGameIndex: Int?
     
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -22,7 +23,8 @@ struct PlayerSelector: View {
                     } label: {
                         PlayerCard(
                             player: player,
-                            isSelected: selectedID == player.id
+                            isSelected: selectedID == player.id,
+                            currentGameIndex: currentGameIndex
                         )
                     }
                     .buttonStyle(.plain)
@@ -37,10 +39,22 @@ struct PlayerSelector: View {
 private struct PlayerCard: View {
     var player: Player
     var isSelected: Bool
+    var currentGameIndex: Int?
     @Environment(\.theme) private var theme
     
-    private var circleColor: Color {
-        isSelected ? Color.accentColor.opacity(0.15) : Color(uiColor: .systemGray5).opacity(0.3)
+    private var selectionColor: Color {
+        if let gameIndex = currentGameIndex {
+            return Theme.gameColor(for: gameIndex)
+        }
+        return Color.accentColor
+    }
+    
+    private var circleBackgroundColor: Color {
+        isSelected ? selectionColor : theme.cardBackgroundColor
+    }
+    
+    private var circleOverlayColor: Color {
+        isSelected ? Color.clear : Color(uiColor: .systemGray5).opacity(0.3)
     }
     
     private var displayInitials: String {
@@ -69,15 +83,15 @@ private struct PlayerCard: View {
                 .frame(width: 64, height: 64)
                 .background(
                     Circle()
-                        .fill(theme.cardBackgroundColor)
+                        .fill(circleBackgroundColor)
                         .overlay(
                             Circle()
-                                .fill(circleColor)
+                                .fill(circleOverlayColor)
                         )
                 )
                 .overlay(
                     Circle()
-                        .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+                        .stroke(isSelected ? selectionColor.opacity(0.6) : Color.clear, lineWidth: 3)
                 )
             Text(player.name)
                 .font(.caption)

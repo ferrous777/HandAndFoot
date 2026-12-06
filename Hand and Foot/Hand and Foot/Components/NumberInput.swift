@@ -16,12 +16,20 @@ struct NumberInput: View {
     var maximum: Int?
     var pointValue: Int? = nil // For calculation display
     @Environment(\.theme) private var theme
+    @Environment(\.currentGameIndex) private var currentGameIndex
+    
+    private var backgroundColor: Color {
+        if let gameIndex = currentGameIndex {
+            return Theme.gameColor(for: gameIndex)
+        }
+        return theme.cardBackgroundColor
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    formattedTitle(title)
                         .font(.headline)
                     if let subtitle {
                         Text(subtitle)
@@ -79,7 +87,7 @@ struct NumberInput: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(theme.cardBackgroundColor)
+                .fill(backgroundColor)
                 .shadow(color: theme.shadowColor, radius: 4, x: 0, y: 2)
         )
     }
@@ -115,6 +123,27 @@ struct NumberInput: View {
             return "\(value) × \(absPointValue) = \(total)"
         }
         return "\(value)"
+    }
+    
+    @ViewBuilder
+    private func formattedTitle(_ text: String) -> some View {
+        if text.contains("Red") {
+            let redRange = text.range(of: "Red")!
+            let before = String(text[..<redRange.lowerBound])
+            let after = String(text[redRange.upperBound...])
+            Text(before) +
+            Text("♥️♦️ Red").foregroundColor(.red) +
+            Text(after)
+        } else if text.contains("Black") {
+            let blackRange = text.range(of: "Black")!
+            let before = String(text[..<blackRange.lowerBound])
+            let after = String(text[blackRange.upperBound...])
+            Text(before) +
+            Text("♣️♠️ Black") +
+            Text(after)
+        } else {
+            Text(text)
+        }
     }
 }
 

@@ -19,6 +19,25 @@ struct Theme {
     let overlayGrayColor: Color
     let shadowColor: Color
     
+    // Game colors - pastel colors for each game (0-3 index)
+    // Colors are defined in Assets.xcassets with light/dark mode variants
+    static func gameColor(for index: Int) -> Color {
+        let safeIndex = max(0, min(index, 3))
+        
+        switch safeIndex {
+        case 0:
+            return Color("GameColor1")
+        case 1:
+            return Color("GameColor2")
+        case 2:
+            return Color("GameColor3")
+        case 3:
+            return Color("GameColor4")
+        default:
+            return Color(uiColor: .secondarySystemBackground)
+        }
+    }
+    
     // Default theme with dark mode support
     static let `default` = Theme(
         accentColor: Color(red: 0.0, green: 0.6, blue: 0.9), // Darker, more saturated cyan for better contrast
@@ -47,5 +66,15 @@ extension EnvironmentValues {
         get { self[ThemeKey.self] }
         set { self[ThemeKey.self] = newValue }
     }
+    
+    var currentGameIndex: Int? {
+        get { self[CurrentGameIndexKey.self] }
+        set { self[CurrentGameIndexKey.self] = newValue }
+    }
+}
+
+// Environment key for current game index
+private struct CurrentGameIndexKey: EnvironmentKey {
+    static let defaultValue: Int? = nil
 }
 

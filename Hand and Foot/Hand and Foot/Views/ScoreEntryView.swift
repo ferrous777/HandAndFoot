@@ -30,7 +30,8 @@ struct ScoreEntryView: View {
 
             PlayerSelector(
                 players: gameState.players,
-                selectedID: $gameState.selectedPlayerID
+                selectedID: $gameState.selectedPlayerID,
+                currentGameIndex: gameState.currentRound
             )
 
             ScrollViewReader { proxy in
