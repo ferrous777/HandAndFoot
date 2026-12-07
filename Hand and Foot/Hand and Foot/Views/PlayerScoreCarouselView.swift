@@ -109,6 +109,13 @@ struct PlayerScoreCarouselView: View {
         .onAppear {
             currentPageIndex = currentPageIndexForSelection
         }
+        .onChange(of: gameState.resetRevision) { _, _ in
+            // The game was cleared: end any keypad entry still in progress
+            // (resigning the field hides the keypad and releases it).
+            if keypadManager.isVisible {
+                keypadManager.onDismiss?()
+            }
+        }
         .environment(keypadManager)
         .overlay(alignment: .bottomLeading) {
             if keypadManager.isVisible {
@@ -192,6 +199,11 @@ private struct PlayerScoreEntryView: View {
         }
         .onAppear(perform: loadScore)
         .onChange(of: gameRound) { _, _ in
+            loadScore()
+        }
+        .onChange(of: gameState.resetRevision) { _, _ in
+            // The game was cleared: replace the local draft with the stored
+            // (now empty) score instead of showing and re-saving the old one.
             loadScore()
         }
         .onChange(of: workingScore) { _, _ in

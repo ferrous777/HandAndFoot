@@ -74,6 +74,51 @@ struct ScoringTests {
         #expect(game.selectedPlayerID == alice.id)
     }
 
+    /// Score-entry views keep a local draft of the score on screen and reload
+    /// it when `resetRevision` changes. Without that signal, clearing the game
+    /// while a player's entry is displayed leaves the old draft visible and the
+    /// next edit saves it back.
+    @Test func resetGameSignalsScoreDraftsToReload() {
+        let alice = Player(name: "Alice", initials: "A")
+        let game = GameState(players: [alice])
+        game.update(score: RoundScore(roundIndex: 0, redCanastas: 2, cardPoints: 400), for: alice)
+        let revisionBeforeReset = game.resetRevision
+
+        // Round 0 / first player is already selected, so nothing else changes.
+        game.resetGame()
+
+        #expect(game.resetRevision != revisionBeforeReset)
+        let reloaded = game.score(for: alice, round: 0)
+        #expect(reloaded.redCanastas == 0)
+        #expect(reloaded.cardPoints == 0)
+        #expect(reloaded.total(using: .default) == 0)
+        #expect(game.validationMessages.isEmpty)
+    }
+
+    @Test func clearScoresSignalsScoreDraftsToReload() {
+        let alice = Player(name: "Alice", initials: "A")
+        let game = GameState(players: [alice])
+        game.update(score: RoundScore(roundIndex: 1, cardPoints: 250), for: alice)
+        let revisionBeforeClear = game.resetRevision
+
+        game.clearScores()
+
+        #expect(game.resetRevision != revisionBeforeClear)
+        #expect(game.score(for: alice, round: 1).cardPoints == 0)
+        #expect(game.total(for: alice) == 0)
+    }
+
+    @Test func ordinaryScoreUpdatesDoNotSignalAReset() {
+        let alice = Player(name: "Alice", initials: "A")
+        let game = GameState(players: [alice])
+        let revision = game.resetRevision
+
+        game.update(score: RoundScore(roundIndex: 0, cardPoints: 100), for: alice)
+        _ = game.score(for: alice, round: 3)
+
+        #expect(game.resetRevision == revision)
+    }
+
     @Test func settingsStorePersistsAndResets() throws {
         let suiteName = "HandAndFootTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
