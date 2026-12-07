@@ -14,19 +14,11 @@
 			remoteGlobalIDString = 8EF40F6F2EDE985A0078AC1F;
 			remoteInfo = "Hand and Foot";
 		};
-		8EF40F882EDE985B0078AC1F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 8EF40F682EDE985A0078AC1F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 8EF40F6F2EDE985A0078AC1F;
-			remoteInfo = "Hand and Foot";
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		8EF40F702EDE985A0078AC1F /* Hand and Foot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Hand and Foot.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		8EF40F7D2EDE985B0078AC1F /* Hand and FootTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hand and FootTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		8EF40F872EDE985B0078AC1F /* Hand and FootUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hand and FootUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -38,11 +30,6 @@
 		8EF40F802EDE985B0078AC1F /* Hand and FootTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "Hand and FootTests";
-			sourceTree = "<group>";
-		};
-		8EF40F8A2EDE985B0078AC1F /* Hand and FootUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Hand and FootUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -62,13 +49,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8EF40F842EDE985B0078AC1F /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -77,7 +57,6 @@
 			children = (
 				8EF40F722EDE985A0078AC1F /* Hand and Foot */,
 				8EF40F802EDE985B0078AC1F /* Hand and FootTests */,
-				8EF40F8A2EDE985B0078AC1F /* Hand and FootUITests */,
 				8EF40F712EDE985A0078AC1F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -87,7 +66,6 @@
 			children = (
 				8EF40F702EDE985A0078AC1F /* Hand and Foot.app */,
 				8EF40F7D2EDE985B0078AC1F /* Hand and FootTests.xctest */,
-				8EF40F872EDE985B0078AC1F /* Hand and FootUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,29 +118,6 @@
 			productReference = 8EF40F7D2EDE985B0078AC1F /* Hand and FootTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		8EF40F862EDE985B0078AC1F /* Hand and FootUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 8EF40F972EDE985B0078AC1F /* Build configuration list for PBXNativeTarget "Hand and FootUITests" */;
-			buildPhases = (
-				8EF40F832EDE985B0078AC1F /* Sources */,
-				8EF40F842EDE985B0078AC1F /* Frameworks */,
-				8EF40F852EDE985B0078AC1F /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				8EF40F892EDE985B0078AC1F /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				8EF40F8A2EDE985B0078AC1F /* Hand and FootUITests */,
-			);
-			name = "Hand and FootUITests";
-			packageProductDependencies = (
-			);
-			productName = "Hand and FootUITests";
-			productReference = 8EF40F872EDE985B0078AC1F /* Hand and FootUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -177,10 +132,6 @@
 						CreatedOnToolsVersion = 26.1.1;
 					};
 					8EF40F7C2EDE985B0078AC1F = {
-						CreatedOnToolsVersion = 26.1.1;
-						TestTargetID = 8EF40F6F2EDE985A0078AC1F;
-					};
-					8EF40F862EDE985B0078AC1F = {
 						CreatedOnToolsVersion = 26.1.1;
 						TestTargetID = 8EF40F6F2EDE985A0078AC1F;
 					};
@@ -202,7 +153,6 @@
 			targets = (
 				8EF40F6F2EDE985A0078AC1F /* Hand and Foot */,
 				8EF40F7C2EDE985B0078AC1F /* Hand and FootTests */,
-				8EF40F862EDE985B0078AC1F /* Hand and FootUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -216,13 +166,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		8EF40F7B2EDE985B0078AC1F /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		8EF40F852EDE985B0078AC1F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -246,13 +189,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8EF40F832EDE985B0078AC1F /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -260,11 +196,6 @@
 			isa = PBXTargetDependency;
 			target = 8EF40F6F2EDE985A0078AC1F /* Hand and Foot */;
 			targetProxy = 8EF40F7E2EDE985B0078AC1F /* PBXContainerItemProxy */;
-		};
-		8EF40F892EDE985B0078AC1F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 8EF40F6F2EDE985A0078AC1F /* Hand and Foot */;
-			targetProxy = 8EF40F882EDE985B0078AC1F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -504,46 +435,6 @@
 			};
 			name = Release;
 		};
-		8EF40F982EDE985B0078AC1F /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = W7FK5D2TK7;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.psion.Hand-and-FootUITests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 2;
-				TEST_TARGET_NAME = "Hand and Foot";
-			};
-			name = Debug;
-		};
-		8EF40F992EDE985B0078AC1F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = W7FK5D2TK7;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.psion.Hand-and-FootUITests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 2;
-				TEST_TARGET_NAME = "Hand and Foot";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -570,15 +461,6 @@
 			buildConfigurations = (
 				8EF40F952EDE985B0078AC1F /* Debug */,
 				8EF40F962EDE985B0078AC1F /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		8EF40F972EDE985B0078AC1F /* Build configuration list for PBXNativeTarget "Hand and FootUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				8EF40F982EDE985B0078AC1F /* Debug */,
-				8EF40F992EDE985B0078AC1F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
