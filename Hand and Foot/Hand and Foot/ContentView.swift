@@ -61,7 +61,7 @@ struct ContentView: View {
                     ToolbarItem {
                         HStack(spacing: 16) {
                             Button(action: {
-                                showClearGameConfirmation = true
+                                setClearGameConfirmation(true)
                             }) {
                                 HStack(spacing: 4) {
                                     Image(systemName: "trash")
@@ -92,39 +92,75 @@ struct ContentView: View {
         .onChange(of: settingsStore.settings, initial: true) { _, newSettings in
             gameState.set(settings: newSettings)
         }
-        .overlay {
-            if showClearGameConfirmation {
-                ZStack {
-                    Color.black.opacity(0.4)
-                        .ignoresSafeArea()
-                        .onTapGesture {
-                            showClearGameConfirmation = false
-                        }
-                    
-                    ConfirmationModal(
-                        title: "Are you sure you want to clear the current game?",
-                        message: "This will delete all scores and reset the game to round 1. This action cannot be undone.",
-                        confirmTitle: "Clear Game",
-                        cancelTitle: "Cancel",
-                        confirmAction: {
-                            gameState.resetGame()
-                            showClearGameConfirmation = false
-                        },
-                        cancelAction: {
-                            showClearGameConfirmation = false
-                        }
-                    )
-                }
-                .transition(.opacity)
-            }
+        // A real modal presentation (not an overlay) so that VoiceOver and
+        // other assistive technologies cannot reach the content behind it.
+        .fullScreenCover(isPresented: $showClearGameConfirmation) {
+            ClearGameConfirmation(
+                confirmAction: { gameState.resetGame() },
+                dismiss: { setClearGameConfirmation(false) }
+            )
         }
-        .animation(.easeInOut(duration: 0.2), value: showClearGameConfirmation)
+    }
+
+    /// Shows or hides the confirmation without the cover's slide transition;
+    /// the confirmation fades itself in and out instead.
+    private func setClearGameConfirmation(_ isPresented: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            showClearGameConfirmation = isPresented
+        }
     }
 
     private enum Destination: Hashable {
         case score
         case setup
         case settings
+    }
+}
+
+/// The dimmed "Clear Game" confirmation, shown inside a transparent full-screen cover.
+private struct ClearGameConfirmation: View {
+    var confirmAction: () -> Void
+    var dismiss: () -> Void
+    @State private var isVisible = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+                .onTapGesture(perform: close)
+                .accessibilityHidden(true)
+
+            ConfirmationModal(
+                title: "Are you sure you want to clear the current game?",
+                message: "This will delete all scores and reset the game to round 1. This action cannot be undone.",
+                confirmTitle: "Clear Game",
+                cancelTitle: "Cancel",
+                confirmAction: {
+                    confirmAction()
+                    close()
+                },
+                cancelAction: close
+            )
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape, close)
+        }
+        .opacity(isVisible ? 1 : 0)
+        .presentationBackground(.clear)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isVisible = true
+            }
+        }
+    }
+
+    private func close() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            isVisible = false
+        } completion: {
+            dismiss()
+        }
     }
 }
 

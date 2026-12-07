@@ -30,6 +30,11 @@ final class GameState {
     var validationMessages: [ValidationMessage]
     let maxRounds: Int
 
+    /// Incremented every time the stored scores are wiped. Views that keep a
+    /// local draft of a score watch this to reload it, so a stale draft is
+    /// neither shown nor saved back into the cleared game.
+    private(set) var resetRevision = 0
+
     private(set) var settings: GameSettings {
         didSet {
             recalculateTotals()
@@ -100,6 +105,7 @@ final class GameState {
         roundScores = [:]
         validationMessages = []
         playerTotals = [:]
+        resetRevision += 1
     }
     
     func resetGame() {
@@ -108,6 +114,7 @@ final class GameState {
         playerTotals = [:]
         currentRound = 0
         selectedPlayerID = players.first?.id
+        resetRevision += 1
     }
 
     private func ensureRoundsExist(for playerID: UUID, atLeast count: Int) {
