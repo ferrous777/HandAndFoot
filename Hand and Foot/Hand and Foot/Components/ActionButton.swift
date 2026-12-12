@@ -36,7 +36,8 @@ struct ActionButton: View {
         case .primary:
             return .white
         case .secondary:
-            return Color.accentColor
+            // Lighter than the fill in dark mode, so the label reads on dark cards.
+            return Color("AccentText")
         }
     }
     
