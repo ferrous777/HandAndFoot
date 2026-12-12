@@ -1,6 +1,6 @@
 # Hand & Foot Score Tracker
 
-An iPhone app for keeping score in Hand & Foot card games.
+An iPad app for keeping score in Hand & Foot card games.
 
 ## Features
 
@@ -17,7 +17,7 @@ Open `Hand and Foot/Hand and Foot.xcodeproj` in Xcode 26 or later and run the `H
 ```sh
 cd "Hand and Foot"
 xcodebuild -project "Hand and Foot.xcodeproj" -scheme "Hand and Foot" \
-  -destination 'platform=iOS Simulator,name=iPhone 17' test
+  -destination 'platform=iOS Simulator,name=iPad (A16)' test
 ```
 
 GitHub Actions runs the same build and tests on every push (`.github/workflows/ci.yml`).
