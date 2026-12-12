@@ -19,7 +19,7 @@ source; the PNGs are rendered from it with `rsvg-convert -w 1024`. The old icon 
 
 | Role | Light | Dark | Notes |
 | --- | --- | --- | --- |
-| Primary (card-back indigo) | `#3D4A86` | `#9AA6E8` | The app's tint, buttons |
+| Primary (card-back indigo) | `#3D4A86` | `#5F6DC4` | The app's tint, and buttons with white labels (4.5:1 or better in both modes) |
 | Secondary (tally red) | `#C8372D` | `#EE7A70` | Scores, the winning team |
 | Paper (card face) | `#FBF8F2` | `#0F1222` | Background on the icon; the app uses system backgrounds |
 | Ink | `#232A4D` | `#E8EAF5` | Text on the icon |

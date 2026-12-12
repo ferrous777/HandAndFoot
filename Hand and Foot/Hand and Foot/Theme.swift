@@ -40,7 +40,7 @@ struct Theme {
     
     // Default theme with dark mode support
     static let `default` = Theme(
-        accentColor: Color("AccentColor"), // Card-back indigo; periwinkle in dark mode (see brand/BRAND.md)
+        accentColor: Color("AccentColor"), // Card-back indigo; a lighter indigo in dark mode (see brand/BRAND.md)
         backgroundColor: Color(uiColor: .systemBackground), // Adapts to light/dark mode
         cardBackgroundColor: Color(uiColor: .secondarySystemBackground), // Adapts to light/dark mode
         textFieldBackgroundColor: Color(uiColor: UIColor { traitCollection in
