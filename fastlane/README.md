@@ -15,6 +15,38 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## iOS
 
+### ios test
+
+```sh
+[bundle exec] fastlane ios test
+```
+
+Run the unit tests on the newest iPad simulator
+
+### ios build
+
+```sh
+[bundle exec] fastlane ios build
+```
+
+Build and sign the App Store binary. Returns the path of the .ipa
+
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
+```
+
+Build and upload to TestFlight
+
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Build, upload and submit the version for App Store review. Release stays manual
+
 ### ios upload_metadata
 
 ```sh

@@ -12,7 +12,99 @@
 
 default_platform(:ios)
 
+PROJECT = "Hand and Foot/Hand and Foot.xcodeproj"
+SCHEME = "Hand and Foot"
+KEY_ID = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"] || "P8ND7N52LQ"
+ISSUER_ID = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"] || "69a6de75-e070-47e3-e053-5b8c7c11a4d1"
+
+require_relative "simulators"
+
+# Yields the path of the App Store Connect key. On a Mac it is the ignored AuthKey file at
+# the repo root. In CI the key arrives in APP_STORE_CONNECT_API_KEY_KEY and xcodebuild only
+# takes a path, so it is written to a private temporary file that is removed afterwards,
+# whether or not the build worked.
+def with_connect_key
+  local = File.expand_path("../AuthKey_#{KEY_ID}.p8", __dir__)
+  return yield(local) if File.exist?(local)
+
+  content = ENV["APP_STORE_CONNECT_API_KEY_KEY"]
+  UI.user_error!("No App Store Connect key: put AuthKey_#{KEY_ID}.p8 at the repo root or set APP_STORE_CONNECT_API_KEY_KEY") if content.to_s.empty?
+  require "tempfile"
+  # Tempfile.create makes the file with mode 0600 and a unique name.
+  Tempfile.create(["AuthKey_", ".p8"]) do |file|
+    file.write(content)
+    file.flush
+    yield file.path
+  end
+end
+
 platform :ios do
+  desc "Run the unit tests on the newest iPad simulator"
+  lane :test do
+    run_tests(project: PROJECT, scheme: SCHEME, destination: "platform=iOS Simulator,id=#{newest_ipad_id}")
+  end
+
+  desc "Build and sign the App Store binary. Returns the path of the .ipa"
+  lane :build do
+    with_connect_key do |key_path|
+      key = app_store_connect_api_key(key_id: KEY_ID, issuer_id: ISSUER_ID, key_filepath: key_path)
+      version = get_version_number(xcodeproj: PROJECT, target: SCHEME)
+      # One more than the newest build Apple has for this version, so an upload is never
+      # refused as a duplicate.
+      number = latest_testflight_build_number(api_key: key, version: version, initial_build_number: 0) + 1
+      UI.message("Building #{version} (#{number})")
+
+      signing = [
+        "-allowProvisioningUpdates",
+        "-authenticationKeyPath", key_path.shellescape,
+        "-authenticationKeyID", KEY_ID,
+        "-authenticationKeyIssuerID", ISSUER_ID
+      ].join(" ")
+      build_app(
+        project: PROJECT,
+        scheme: SCHEME,
+        configuration: "Release",
+        export_method: "app-store-connect",
+        export_options: { signingStyle: "automatic", teamID: CredentialsManager::AppfileConfig.try_fetch_value(:team_id) },
+        xcargs: "#{signing} CURRENT_PROJECT_VERSION=#{number}",
+        export_xcargs: signing,
+        output_directory: "build",
+        output_name: "HandAndFoot.ipa"
+      )
+    end
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    ipa = build
+    upload_to_testflight(
+      api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+      ipa: ipa,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Build, upload and submit the version for App Store review. Release stays manual"
+  lane :release do
+    ipa = build
+    has_screenshots = !Dir.glob(File.expand_path("screenshots/**/*.png", __dir__)).empty?
+    upload_to_app_store(
+      api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+      ipa: ipa,
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/screenshots",
+      # With no screenshots in the repo, keep the ones already in App Store Connect.
+      skip_screenshots: !has_screenshots,
+      overwrite_screenshots: has_screenshots,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      submit_for_review: true,
+      automatic_release: false,
+      # The app has no networking or encryption of its own; the Info.plist says the same.
+      submission_information: { add_id_info_uses_idfa: false, export_compliance_uses_encryption: false }
+    )
+  end
+
   desc "Upload App Store metadata and screenshots"
   lane :upload_metadata do
     upload_to_app_store(
@@ -190,3 +282,9 @@ platform :ios do
   end
 end
 
+# The newest iPad simulator installed; the app is iPad only.
+def newest_ipad_id
+  id = Simulators.newest_ipad_id(`xcrun simctl list devices available -j`)
+  UI.user_error!("No iPad simulator is installed") unless id
+  id
+end
