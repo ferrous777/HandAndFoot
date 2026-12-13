@@ -12,7 +12,91 @@
 
 default_platform(:ios)
 
+PROJECT = "Hand and Foot/Hand and Foot.xcodeproj"
+SCHEME = "Hand and Foot"
+KEY_ID = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"] || "P8ND7N52LQ"
+ISSUER_ID = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"] || "69a6de75-e070-47e3-e053-5b8c7c11a4d1"
+
+# Where the App Store Connect key is on disk. On a Mac it is the ignored AuthKey file at the
+# repo root; in CI the key arrives in APP_STORE_CONNECT_API_KEY_KEY and is written to a
+# temporary file, because xcodebuild only takes a path.
+def connect_key_path
+  local = File.expand_path("../AuthKey_#{KEY_ID}.p8", __dir__)
+  return local if File.exist?(local)
+
+  content = ENV["APP_STORE_CONNECT_API_KEY_KEY"]
+  UI.user_error!("No App Store Connect key: put AuthKey_#{KEY_ID}.p8 at the repo root or set APP_STORE_CONNECT_API_KEY_KEY") if content.to_s.empty?
+  path = File.join(Dir.tmpdir, "AuthKey_#{KEY_ID}.p8")
+  File.write(path, content)
+  File.chmod(0o600, path)
+  path
+end
+
 platform :ios do
+  desc "Run the unit tests on the newest iPad simulator"
+  lane :test do
+    run_tests(project: PROJECT, scheme: SCHEME, destination: "platform=iOS Simulator,name=#{newest_ipad}")
+  end
+
+  desc "Build and sign the App Store binary. Returns the path of the .ipa"
+  lane :build do
+    key_path = connect_key_path
+    key = app_store_connect_api_key(key_id: KEY_ID, issuer_id: ISSUER_ID, key_filepath: key_path)
+    version = get_version_number(xcodeproj: PROJECT, target: SCHEME)
+    # One more than the newest build Apple has for this version, so an upload is never refused
+    # as a duplicate.
+    number = latest_testflight_build_number(api_key: key, version: version, initial_build_number: 0) + 1
+    UI.message("Building #{version} (#{number})")
+
+    signing = [
+      "-allowProvisioningUpdates",
+      "-authenticationKeyPath", key_path.shellescape,
+      "-authenticationKeyID", KEY_ID,
+      "-authenticationKeyIssuerID", ISSUER_ID
+    ].join(" ")
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store-connect",
+      export_options: { signingStyle: "automatic", teamID: CredentialsManager::AppfileConfig.try_fetch_value(:team_id) },
+      xcargs: "#{signing} CURRENT_PROJECT_VERSION=#{number}",
+      export_xcargs: signing,
+      output_directory: "build",
+      output_name: "HandAndFoot.ipa"
+    )
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    ipa = build
+    upload_to_testflight(
+      api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+      ipa: ipa,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Build, upload and submit the version for App Store review. Release stays manual"
+  lane :release do
+    ipa = build
+    has_screenshots = !Dir.glob(File.expand_path("screenshots/**/*.png", __dir__)).empty?
+    upload_to_app_store(
+      api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+      ipa: ipa,
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/screenshots",
+      # With no screenshots in the repo, keep the ones already in App Store Connect.
+      skip_screenshots: !has_screenshots,
+      overwrite_screenshots: has_screenshots,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      submit_for_review: true,
+      automatic_release: false,
+      submission_information: { add_id_info_uses_idfa: false }
+    )
+  end
+
   desc "Upload App Store metadata and screenshots"
   lane :upload_metadata do
     upload_to_app_store(
@@ -190,3 +274,12 @@ platform :ios do
   end
 end
 
+# The name of the newest iPad simulator installed; the app is iPad only.
+def newest_ipad
+  require "json"
+  runtimes = JSON.parse(`xcrun simctl list devices available -j`)["devices"]
+  newest = runtimes.keys.select { |k| k.include?("iOS") }.max_by { |k| k.split("iOS-").last.split("-").map(&:to_i) }
+  pads = runtimes.fetch(newest, []).select { |d| d["name"].start_with?("iPad") }
+  UI.user_error!("No iPad simulator is installed") if pads.empty?
+  pads.last["name"]
+end

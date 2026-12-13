@@ -38,3 +38,8 @@ vendor/bundle/
 
 # Secrets
 *.p8
+
+# Fastlane build output
+/build/
+*.ipa
+*.dSYM.zip
