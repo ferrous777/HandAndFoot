@@ -33,9 +33,6 @@ AuthKey_*.p8
 vendor/bundle/
 .bundle/
 
-# App Privacy
-*.xcprivacy
-
 # Secrets
 *.p8
 

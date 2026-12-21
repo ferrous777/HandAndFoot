@@ -28,6 +28,7 @@ GitHub Actions runs the same build and tests on every push (`.github/workflows/c
 | --- | --- |
 | `Hand and Foot/` | The Xcode project, app source and unit tests |
 | `docs/` | The support and privacy pages, published with GitHub Pages at [ferrous777.github.io/HandAndFoot](https://ferrous777.github.io/HandAndFoot/) ([support](https://ferrous777.github.io/HandAndFoot/support.html), [privacy](https://ferrous777.github.io/HandAndFoot/privacy.html)). See [GITHUB_PAGES_SETUP.md](GITHUB_PAGES_SETUP.md). |
+| `Hand and Foot/Hand and Foot/PrivacyInfo.xcprivacy` | The App Store privacy manifest: no tracking, no data collected, `UserDefaults` for the app's own settings (reason CA92.1). It agrees with `docs/privacy.md`. |
 | `fastlane/` | App Store metadata and lanes for uploading it. See [FASTLANE_SETUP.md](FASTLANE_SETUP.md). |
 | `release/` | Release notes: the App Store metadata draft and TestFlight checklists |
 

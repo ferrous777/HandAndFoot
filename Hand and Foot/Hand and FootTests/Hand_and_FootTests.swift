@@ -132,3 +132,19 @@ struct ScoringTests {
         #expect(GameSettingsStore(defaults: defaults).settings == .default)
     }
 }
+
+/// The privacy manifest ships in the app and declares what the App Store needs.
+struct PrivacyManifestTests {
+    @Test func theAppCarriesItsPrivacyManifest() throws {
+        let bundle = Bundle(for: GameSettingsStore.self)
+        let url = try #require(bundle.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"), "PrivacyInfo.xcprivacy is in the app")
+        let manifest = try #require(
+            try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
+        let apis = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let defaults = try #require(apis.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults" },
+                                    "UserDefaults holds the settings, so its reason is declared")
+        #expect(defaults["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+    }
+}
