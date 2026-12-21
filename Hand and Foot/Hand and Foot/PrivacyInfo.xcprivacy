@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<!-- Hand and Foot tracks nobody and collects nothing: scores and settings stay on
-	     the iPad, and the app makes no network requests. -->
+	     the iPad, and the app makes no network requests. NSPrivacyTrackingDomains is left
+	     out on purpose: with tracking false, an empty list can be rejected by App Store
+	     Connect (ITMS-91064). -->
 	<key>NSPrivacyTracking</key>
 	<false/>
-	<key>NSPrivacyTrackingDomains</key>
-	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>

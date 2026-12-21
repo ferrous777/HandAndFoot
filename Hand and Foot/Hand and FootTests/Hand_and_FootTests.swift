@@ -141,6 +141,7 @@ struct PrivacyManifestTests {
         let manifest = try #require(
             try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect(manifest["NSPrivacyTrackingDomains"] == nil, "an empty list can be rejected (ITMS-91064)")
         #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
         let apis = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let defaults = try #require(apis.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults" },
