@@ -64,10 +64,10 @@ platform :ios do
         project: PROJECT,
         scheme: SCHEME,
         configuration: "Release",
-        export_method: "app-store-connect",
+        export_method: "app-store",
         export_options: { signingStyle: "automatic", teamID: CredentialsManager::AppfileConfig.try_fetch_value(:team_id) },
+        # fastlane passes these to the export step as well as to the archive.
         xcargs: "#{signing} CURRENT_PROJECT_VERSION=#{number}",
-        export_xcargs: signing,
         output_directory: "build",
         output_name: "HandAndFoot.ipa"
       )
