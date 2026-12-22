@@ -1,6 +1,5 @@
-Initial release
-• Full scoring system for Hand & Foot
-• Multi-player support
-• Customizable game settings
-• Clean, easy-to-use interface
-
+• Dark mode, with a switch between light and dark
+• Each game now has its own colour
+• Clearing a game asks you to confirm first
+• Fixed the number keypad not appearing when you tap a score
+• New app icon
